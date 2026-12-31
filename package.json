@@ -1,0 +1,26 @@
+{
+  "name": "cooking-blog",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit && rollup -c",
+    "watch": "rollup -c -w",
+    "serve": "node scripts/serve.mjs",
+    "dev": "node scripts/dev.mjs"
+  },
+  "dependencies": {
+    "lit": "^3.2.0"
+  },
+  "devDependencies": {
+    "@rollup/plugin-node-resolve": "^16.0.0",
+    "@rollup/plugin-terser": "^0.4.4",
+    "@rollup/plugin-typescript": "^12.1.2",
+    "marked": "^15.0.0",
+    "rollup": "^4.34.0",
+    "sharp": "^0.35.6",
+    "tslib": "^2.8.1",
+    "typescript": "^5.7.3",
+    "yaml": "^2.7.0"
+  }
+}
