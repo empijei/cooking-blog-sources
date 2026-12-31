@@ -30,7 +30,12 @@ export class BlogApp extends LitElement {
 
       nav.navigation {
         width: 100%;
-        background: linear-gradient(135deg, #784f36 0%, #5d3c28 100%);
+        background-color: var(--color-brown);
+        background-image:
+          linear-gradient(rgba(60, 35, 20, 0.35), rgba(60, 35, 20, 0.35)),
+          url('./assets/tile.webp');
+        background-size: cover;
+        background-position: center;
         color: #ffffff;
         padding: 1rem 1.25rem;
       }
@@ -70,6 +75,7 @@ export class BlogApp extends LitElement {
         font-size: 1.1rem;
         font-weight: 400;
         text-decoration: none;
+        text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.65);
         padding-bottom: 2px;
         border-bottom: 2px solid transparent;
       }

@@ -11,6 +11,7 @@ const CONTENT_DIR = path.resolve('content');
 const RECIPES_DIR = path.join(CONTENT_DIR, 'recipes');
 const HOME_INDEX_PATH = path.join(CONTENT_DIR, '_index.md');
 const HTML_SHELL_PATH = path.resolve('index.html');
+const NAV_TILE_PATH = path.resolve('assets/tile.jpg');
 const DIST_DIR = path.resolve('dist');
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
@@ -267,6 +268,9 @@ export function contentPlugin() {
       if (fs.existsSync(HOME_INDEX_PATH)) {
         this.addWatchFile(HOME_INDEX_PATH);
       }
+      if (fs.existsSync(NAV_TILE_PATH)) {
+        this.addWatchFile(NAV_TILE_PATH);
+      }
       if (fs.existsSync(RECIPES_DIR)) {
         for (const entry of fs.readdirSync(RECIPES_DIR, { withFileTypes: true })) {
           if (!entry.isDirectory()) continue;
@@ -303,6 +307,21 @@ export function contentPlugin() {
       fs.mkdirSync(DIST_DIR, { recursive: true });
       fs.copyFileSync(HTML_SHELL_PATH, path.join(DIST_DIR, 'index.html'));
       fs.copyFileSync(HTML_SHELL_PATH, path.join(DIST_DIR, '404.html'));
+
+      const navTileOut = path.join(DIST_DIR, 'assets', 'tile.webp');
+      const skipNavTile =
+        isWatch &&
+        fs.existsSync(navTileOut) &&
+        fs.existsSync(NAV_TILE_PATH) &&
+        fs.statSync(navTileOut).mtimeMs >= fs.statSync(NAV_TILE_PATH).mtimeMs;
+      if (fs.existsSync(NAV_TILE_PATH) && !skipNavTile) {
+        fs.mkdirSync(path.dirname(navTileOut), { recursive: true });
+        await sharp(NAV_TILE_PATH)
+          .rotate()
+          .resize({ width: 1600, height: 400, fit: 'cover', position: 'centre' })
+          .webp({ quality: 80 })
+          .toFile(navTileOut);
+      }
 
       for (const { from, to } of latestAssetCopies) {
         fs.mkdirSync(path.dirname(to), { recursive: true });
