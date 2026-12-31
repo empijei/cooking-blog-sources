@@ -12,6 +12,7 @@ const RECIPES_DIR = path.join(CONTENT_DIR, 'recipes');
 const HOME_INDEX_PATH = path.join(CONTENT_DIR, '_index.md');
 const HTML_SHELL_PATH = path.resolve('index.html');
 const NAV_TILE_PATH = path.resolve('assets/tile.jpg');
+const FAVICON_SVG_PATH = path.resolve('assets/favicon.svg');
 const DIST_DIR = path.resolve('dist');
 
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp', '.gif']);
@@ -271,6 +272,9 @@ export function contentPlugin() {
       if (fs.existsSync(NAV_TILE_PATH)) {
         this.addWatchFile(NAV_TILE_PATH);
       }
+      if (fs.existsSync(FAVICON_SVG_PATH)) {
+        this.addWatchFile(FAVICON_SVG_PATH);
+      }
       if (fs.existsSync(RECIPES_DIR)) {
         for (const entry of fs.readdirSync(RECIPES_DIR, { withFileTypes: true })) {
           if (!entry.isDirectory()) continue;
@@ -321,6 +325,33 @@ export function contentPlugin() {
           .resize({ width: 1600, height: 400, fit: 'cover', position: 'centre' })
           .webp({ quality: 80 })
           .toFile(navTileOut);
+      }
+
+      if (fs.existsSync(FAVICON_SVG_PATH)) {
+        const assetsDir = path.join(DIST_DIR, 'assets');
+        fs.mkdirSync(assetsDir, { recursive: true });
+        const srcMtime = fs.statSync(FAVICON_SVG_PATH).mtimeMs;
+        const svgOut = path.join(assetsDir, 'favicon.svg');
+        if (!isWatch || !fs.existsSync(svgOut) || fs.statSync(svgOut).mtimeMs < srcMtime) {
+          fs.copyFileSync(FAVICON_SVG_PATH, svgOut);
+        }
+
+        const pngTargets = [
+          { name: 'favicon-32x32.png', size: 32 },
+          { name: 'apple-touch-icon.png', size: 180 },
+        ];
+        await Promise.all(
+          pngTargets.map(async ({ name, size }) => {
+            const outPath = path.join(assetsDir, name);
+            if (isWatch && fs.existsSync(outPath) && fs.statSync(outPath).mtimeMs >= srcMtime) {
+              return;
+            }
+            await sharp(FAVICON_SVG_PATH)
+              .resize(size, size)
+              .png()
+              .toFile(outPath);
+          }),
+        );
       }
 
       for (const { from, to } of latestAssetCopies) {
