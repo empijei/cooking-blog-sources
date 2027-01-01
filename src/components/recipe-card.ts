@@ -23,9 +23,16 @@ export class RecipeCard extends LitElement {
         position: relative;
         aspect-ratio: 2 / 1;
         overflow: hidden;
-        background-color: var(--color-brown);
+        background-color: #ece5df;
         border-radius: 4px;
         text-decoration: none;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      a.card:hover,
+      a.card:focus-visible {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.16);
       }
 
       img {
@@ -33,13 +40,12 @@ export class RecipeCard extends LitElement {
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 1;
-        transition: opacity 0.2s ease;
+        transition: transform 0.25s ease;
       }
 
       a.card:hover img,
       a.card:focus-visible img {
-        opacity: 0.25;
+        transform: scale(1.04);
       }
 
       .scrim {
@@ -51,7 +57,32 @@ export class RecipeCard extends LitElement {
           rgba(0, 0, 0, 0.15) 45%,
           rgba(0, 0, 0, 0) 100%
         );
+        transition: background 0.25s ease;
         pointer-events: none;
+      }
+
+      a.card:hover .scrim,
+      a.card:focus-visible .scrim {
+        background: linear-gradient(
+          to top,
+          rgba(0, 0, 0, 0.68) 0%,
+          rgba(0, 0, 0, 0.2) 50%,
+          rgba(0, 0, 0, 0) 100%
+        );
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        a.card,
+        img,
+        .scrim {
+          transition: none;
+        }
+        a.card:hover,
+        a.card:focus-visible,
+        a.card:hover img,
+        a.card:focus-visible img {
+          transform: none;
+        }
       }
 
       h2.title {
